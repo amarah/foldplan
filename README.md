@@ -72,8 +72,10 @@ indices `[0, 1]`, purged indices `[2, 3]`, and test indices `[4, 5]`.
 
 ## Output and Python API
 
-The CLI prints JSON with `schema_version`, `sample_count`, `index_base`, and
-`folds`. Each fold includes its test date range and `train_indices`,
+The CLI prints JSON with `schema_version`, `sample_count`, `index_base`, the
+requested `parameters`, and `folds`. Keeping the parameters with a saved plan
+makes the split reproducible without reconstructing the original command.
+Each fold includes its test date range and `train_indices`,
 `test_indices`, `gap_indices`, and `purged_indices`. All indices are zero-based
 data-row positions, excluding the CSV header. `window_indices` lists older,
 otherwise eligible rows excluded by `--max-train-size`. No automatic sorting occurs.

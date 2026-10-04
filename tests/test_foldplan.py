@@ -130,6 +130,13 @@ class CsvAndCliTests(unittest.TestCase):
         self.assertEqual(result, 0)
         report = json.loads(output.getvalue())
         self.assertEqual(report['index_base'], 0)
+        self.assertEqual(report['parameters'], {
+            'initial_train_size': 3,
+            'test_size': 2,
+            'gap': 0,
+            'max_train_size': None,
+            'keep_partial': False,
+        })
         self.assertEqual(report['folds'][0]['test_indices'], [3, 4])
 
     def test_cli_failure_has_no_partial_json(self):

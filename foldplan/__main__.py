@@ -23,8 +23,15 @@ def main(argv=None):
     except (ValueError, OSError, UnicodeError) as exc:
         print(f'Could not plan folds: {exc}', file=sys.stderr)
         return 2
+    parameters = {
+        'initial_train_size': args.initial_train_size,
+        'test_size': args.test_size,
+        'gap': args.gap,
+        'max_train_size': args.max_train_size,
+        'keep_partial': args.keep_partial,
+    }
     print(json.dumps({'schema_version': 1, 'sample_count': len(samples),
-                      'index_base': 0, 'folds': folds}, indent=2))
+                      'index_base': 0, 'parameters': parameters, 'folds': folds}, indent=2))
     return 0
 
 
