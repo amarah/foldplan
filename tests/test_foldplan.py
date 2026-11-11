@@ -55,6 +55,15 @@ class FoldTests(unittest.TestCase):
         self.assertEqual(fold['window_indices'], [0, 1])
         self.assertEqual(fold['purged_indices'], [4])
 
+    def test_rolling_window_remains_bounded_as_folds_advance(self):
+        folds = make_folds(samples(12), initial_train_size=4, test_size=2,
+                           max_train_size=3)
+        self.assertEqual([fold["train_indices"] for fold in folds],
+                         [[1, 2, 3], [3, 4, 5], [5, 6, 7], [7, 8, 9]])
+        self.assertEqual([fold["window_indices"] for fold in folds],
+                         [[0], [0, 1, 2], [0, 1, 2, 3, 4], list(range(7))])
+        self.assertTrue(all(len(fold["train_indices"]) <= 3 for fold in folds))
+
     def test_insufficient_history_or_no_known_labels_fails(self):
         for data, initial in [(samples(3), 4), (samples(5), 4), (samples(10, 100), 4)]:
             with self.subTest(initial=initial, length=len(data)):

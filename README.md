@@ -98,8 +98,7 @@ training rows only, then evaluate on that fold's test rows.
 ## Limits
 
 This is a single-series, date-only planner. It does not handle multiple symbols
-sharing a date, intraday availability, rolling training windows, or overlapping
-test windows. It stores the input and all fold indices in memory.
+sharing a date, intraday availability, or overlapping test windows. It stores the input and all fold indices in memory.
 
 Availability filtering alone cannot guarantee a leakage-free backtest. Incorrect
 availability dates, revised data, features computed using future observations,
