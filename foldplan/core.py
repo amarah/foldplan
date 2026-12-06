@@ -61,7 +61,8 @@ def validate_samples(samples):
 
 
 def make_folds(samples, *, initial_train_size: int, test_size: int,
-               gap: int = 0, keep_partial: bool = False) -> list[dict]:
+               gap: int = 0, keep_partial: bool = False,
+               min_train_size: int = 1) -> list[dict]:
     """Return expanding-window splits with zero-based indices into samples.
 
     Labels must be available strictly before the first test date. The optional
@@ -70,7 +71,8 @@ def make_folds(samples, *, initial_train_size: int, test_size: int,
     samples = list(samples)
     validate_samples(samples)
     for name, value, minimum in [('initial_train_size', initial_train_size, 1),
-                                 ('test_size', test_size, 1), ('gap', gap, 0)]:
+                                 ('test_size', test_size, 1), ('gap', gap, 0),
+                                 ('min_train_size', min_train_size, 1)]:
         if type(value) is not int or value < minimum:
             raise ValueError(f'{name} must be an integer of at least {minimum}.')
     if type(keep_partial) is not bool:
@@ -84,8 +86,11 @@ def make_folds(samples, *, initial_train_size: int, test_size: int,
         candidates = range(start - gap)
         train = [i for i in candidates if samples[i].available_on < cutoff]
         purged = [i for i in candidates if samples[i].available_on >= cutoff]
-        if not train:
-            raise ValueError(f'No training labels are available before {cutoff.isoformat()}.')
+        if len(train) < min_train_size:
+            raise ValueError(
+                f'Only {len(train)} training labels are available before '
+                f'{cutoff.isoformat()}; at least {min_train_size} are required.'
+            )
         folds.append({
             'fold': len(folds) + 1,
             'test_start': cutoff.isoformat(),

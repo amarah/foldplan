@@ -58,10 +58,12 @@ Availability cannot precede the sample date, but can extend beyond the dataset.
 - From remaining candidates, exclude labels whose availability date is on or
   after the first test date. Same-day availability is conservatively excluded.
 - Drop a final shorter test block unless `--keep-partial` is supplied.
+- Require at least `--min-train-size` usable training rows after label purging.
 
 `initial_train_size` is the number of candidate training rows, not a minimum
 number remaining after exclusions. A fold with no usable training rows causes
-an error. Earlier test rows can enter training in later folds once their labels
+an error. Set `--min-train-size` when a model needs more than the default one
+usable row. Earlier test rows can enter training in later folds once their labels
 are available. A gap counts observations, not calendar days.
 
 With the six rows above, `--initial-train-size 4 --test-size 2` produces training
@@ -80,7 +82,7 @@ Errors go to stderr and no partial JSON is emitted.
 from foldplan import make_folds, read_samples
 
 samples = read_samples('examples/labels.csv')
-folds = make_folds(samples, initial_train_size=4, test_size=2)
+folds = make_folds(samples, initial_train_size=4, test_size=2, min_train_size=2)
 for fold in folds:
     print(fold['train_indices'], fold['test_indices'])
 ```

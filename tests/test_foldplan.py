@@ -53,9 +53,19 @@ class FoldTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     make_folds(data, initial_train_size=initial, test_size=2)
 
+    def test_minimum_usable_training_size_is_enforced_after_purging(self):
+        data = samples(8, delay=2)
+        folds = make_folds(data, initial_train_size=4, test_size=2,
+                           min_train_size=2)
+        self.assertEqual(folds[0]['train_indices'], [0, 1])
+        with self.assertRaisesRegex(ValueError, 'Only 2 training labels.*at least 3'):
+            make_folds(data, initial_train_size=4, test_size=2,
+                       min_train_size=3)
+
     def test_invalid_parameters(self):
         for field, value in [('initial_train_size', 0), ('test_size', -1),
                              ('gap', -1), ('test_size', 1.5), ('gap', True),
+                             ('min_train_size', 0), ('min_train_size', True),
                              ('keep_partial', 'yes')]:
             args = dict(initial_train_size=4, test_size=2)
             args[field] = value
@@ -122,6 +132,16 @@ class CsvAndCliTests(unittest.TestCase):
         report = json.loads(output.getvalue())
         self.assertEqual(report['index_base'], 0)
         self.assertEqual(report['folds'][0]['test_indices'], [3, 4])
+
+    def test_cli_minimum_training_size_failure(self):
+        self.write('date,available_on\n' + ''.join(
+            f'{s.date},{s.available_on}\n' for s in samples(8, delay=2)))
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            result = main([str(self.path), '--initial-train-size', '4',
+                           '--test-size', '2', '--min-train-size', '3'])
+        self.assertEqual(result, 2)
+        self.assertIn('Only 2 training labels', errors.getvalue())
 
     def test_cli_failure_has_no_partial_json(self):
         for contents in [None, b'\xff', b'date,available_on\n']:
